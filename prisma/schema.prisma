@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  name          String?
+  email         String?    @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  businesses    Business[]
+}
+
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.String
+  access_token      String? @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.String
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Business {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String    @db.ObjectId
+  name          String
+  placeId       String    @unique
+  centerLat     Float
+  centerLng     Float
+  gridSize      Int       @default(7)
+  spacingMeters Int       @default(1000)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keywords Keyword[]
+  scans    ScanRun[]
+}
+
+model Keyword {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  businessId String    @db.ObjectId
+  keyword    String
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  scans    ScanRun[]
+
+  @@index([businessId])
+}
+
+model ScanRun {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  keywordId String       @db.ObjectId
+  businessId String      @db.ObjectId
+  status    String // "queued", "running", "completed", "failed"
+  createdAt DateTime     @default(now())
+
+  keyword  Keyword      @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  business Business     @relation(fields: [businessId], references: [id], onDelete: NoAction)
+  results  ScanResult[]
+
+  @@index([keywordId])
+  @@index([businessId])
+}
+
+model ScanResult {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  scanRunId String   @db.ObjectId
+  lat       Float
+  lng       Float
+  rank      Int?
+  createdAt DateTime @default(now())
+
+  scanRun ScanRun @relation(fields: [scanRunId], references: [id], onDelete: Cascade)
+
+  @@index([scanRunId])
+}
