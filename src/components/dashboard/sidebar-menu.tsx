@@ -1,5 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { Search, Grid } from 'lucide-react';
 
@@ -8,15 +9,19 @@ export function DashboardSidebarMenu() {
     return (
         <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton href="/dashboard" isActive={pathname === '/dashboard'}>
-                    <Search />
-                    <span>Rank Checker</span>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
+                    <Link href="/dashboard">
+                        <Search />
+                        <span>Rank Checker</span>
+                    </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <SidebarMenuButton href="/dashboard/heatmap" isActive={pathname === '/dashboard/heatmap'}>
-                    <Grid />
-                    <span>Heatmap</span>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard/heatmap'}>
+                    <Link href="/dashboard/heatmap">
+                        <Grid />
+                        <span>Heatmap</span>
+                    </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
         </SidebarMenu>
