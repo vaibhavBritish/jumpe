@@ -1,8 +1,6 @@
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { Map, MapPin } from 'lucide-react';
-import { SignInButton } from '@/components/auth/sign-in-button';
-import { Button } from '@/components/ui/button';
 
 export default async function Home() {
   const session = await auth();
@@ -17,7 +15,6 @@ export default async function Home() {
         <Map className="h-6 w-6 text-primary" />
         <span className="ml-2 font-semibold text-lg">Local Rank Navigator</span>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <SignInButton />
         </nav>
       </header>
       <main className="flex-1">
@@ -34,7 +31,6 @@ export default async function Home() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <SignInButton />
                 </div>
               </div>
               <div className="relative flex items-center justify-center">
