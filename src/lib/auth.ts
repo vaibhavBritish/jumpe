@@ -1,10 +1,10 @@
 import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
-import { PrismaAdapter } from '@auth/prisma-adapter';
-import prisma from '@/lib/prisma';
+import { MongoDBAdapter } from "@auth/mongodb-adapter";
+import clientPromise from "@/lib/prisma";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
+  adapter: MongoDBAdapter(clientPromise as any),
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
