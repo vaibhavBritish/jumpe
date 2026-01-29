@@ -6,7 +6,7 @@ import { z } from 'zod';
 const HeatmapParamsSchema = z.object({
   keyword: z.string().min(1),
   location: z.string().min(1),
-  businessName: z.string().optional(),
+  businessName: z.string().min(1, 'Business Name is required for heatmap searches.'),
   gridSize: z.coerce.number().min(3).max(11),
   radius: z.coerce.number().min(1),
 });
@@ -99,17 +99,13 @@ async function getRankAtPoint(point: { lat: number, lon: number }, keyword: stri
 export async function runHeatmapSearch(params: unknown): Promise<{ data?: HeatmapResult, error?: string }> {
   const validation = HeatmapParamsSchema.safeParse(params);
   if (!validation.success) {
-    return { error: 'Invalid input.' };
+    return { error: validation.error.issues.map(issue => issue.message).join(' ') };
   }
   
   const { keyword, location, businessName, gridSize, radius } = validation.data;
 
   if (!process.env.SERPAPI_API_KEY) {
     return { error: 'The search service is not configured. Please contact support.' };
-  }
-  
-  if (!businessName) {
-    return { error: 'Business Name is required for heatmap searches.' };
   }
 
   const center = await getCoordinates(location);
