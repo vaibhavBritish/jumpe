@@ -1,4 +1,3 @@
-// NOTE: This file is used to configure the MongoDB connection, despite its name.
 import { MongoClient } from 'mongodb'
 
 if (!process.env.MONGODB_URI) {
