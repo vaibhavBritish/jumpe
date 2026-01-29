@@ -1,8 +1,9 @@
-import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
-import { Map, Search } from "lucide-react";
+import { Map } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { DashboardSidebarMenu } from "@/components/dashboard/sidebar-menu";
 
 export default async function DashboardLayout({
     children,
@@ -21,14 +22,7 @@ export default async function DashboardLayout({
                         <span className="font-semibold text-lg">Local Rank Navigator</span>
                     </div>
                 </SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton href="/dashboard" isActive>
-                            <Search />
-                            <span>Rank Checker</span>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+                <DashboardSidebarMenu />
             </Sidebar>
             <SidebarInset>
                 <header className="flex items-center justify-between p-4 border-b">

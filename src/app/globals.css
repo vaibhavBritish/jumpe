@@ -1,3 +1,4 @@
+@import 'mapbox-gl/dist/mapbox-gl.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -24,6 +25,10 @@ body {
     --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
+    --warning: 45 93% 47%;
+    --warning-foreground: 206 10% 25%;
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 98%;
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
     --ring: 205 32% 26%;
@@ -59,6 +64,10 @@ body {
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
+    --warning: 45 93% 47%;
+    --warning-foreground: 206 10% 25%;
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 98%;
     --border: 205 32% 20%;
     --input: 205 32% 20%;
     --ring: 16 100% 66%;
