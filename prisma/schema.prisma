@@ -1,13 +1,12 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-datasource db {
-  provider = "mongodb"
-  url      = env("DATABASE_URL")
-}
-
 generator client {
   provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
 }
 
 model Account {
@@ -58,18 +57,18 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-model TrackedKeyword {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId       String   @db.ObjectId
-  keyword      String
-  location     String
-  businessName String
-  currentRank  String // Storing 'NA' or number as string
-  rankHistory  Json
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+model TrackedKeyword {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String       @db.ObjectId
+  keyword       String
+  location      String
+  businessName  String
+  currentRank   String
+  rankHistory   Json[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, keyword, location, businessName])
 }
