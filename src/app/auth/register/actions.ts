@@ -24,7 +24,7 @@ export async function registerUser(values: unknown) {
         const db = client.db();
         const usersCollection = db.collection('users');
 
-        const existingUser = await usersCollection.findOne({ email });
+        const existingUser = await usersCollection.findOne({ email: { $regex: `^${email}$`, $options: 'i' } });
         if (existingUser) {
             return { error: 'An account with this email already exists.' };
         }
@@ -33,9 +33,7 @@ export async function registerUser(values: unknown) {
             email,
             password: hashedPassword,
             name: email.split('@')[0], // default name
-            emailVerified: null, // email is not verified yet.
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            emailVerified: null, // email is not verified yet
         });
 
         return { success: 'User registered successfully!' };
