@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Search, Grid } from 'lucide-react';
+import { Search, Grid, TrendingUp } from 'lucide-react';
 
 export function DashboardSidebarMenu() {
     const pathname = usePathname();
@@ -21,6 +21,14 @@ export function DashboardSidebarMenu() {
                     <Link href="/dashboard/heatmap">
                         <Grid />
                         <span>Heatmap</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard/tracker'}>
+                    <Link href="/dashboard/tracker">
+                        <TrendingUp />
+                        <span>Keyword Tracker</span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

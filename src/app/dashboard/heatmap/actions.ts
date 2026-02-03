@@ -46,7 +46,11 @@ async function getCoordinates(location: string): Promise<{ lat: number, lon: num
             };
         }
         return null;
-    } catch (error) {
+    } catch (error: any) {
+        if (error.message === 'Unexpected end of JSON input') {
+            console.warn(`Could not get coordinates for ${location} due to empty API response.`);
+            return null;
+        }
         console.error('Failed to get coordinates:', error);
         return null;
     }
@@ -89,7 +93,11 @@ async function getRankAtPoint(point: { lat: number, lon: number }, keyword: stri
         const rank = findBusinessRank(response.local_results || [], businessName);
         return { ...point, rank };
 
-    } catch (error) {
+    } catch (error: any) {
+        if (error.message === 'Unexpected end of JSON input') {
+            console.warn(`SerpApi returned empty response at ${point.lat},${point.lon}.`);
+            return { ...point, rank: 'NA' };
+        }
         console.warn(`Failed to fetch rank at ${point.lat},${point.lon}:`, error);
         return { ...point, rank: 'NA' };
     }

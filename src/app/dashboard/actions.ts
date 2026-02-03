@@ -43,6 +43,10 @@ export async function searchLocalRank(params: SearchParams): Promise<{ data?: Se
         return { error: response.error };
     }
 
+    if (!response.local_results) {
+        return { data: [] };
+    }
+
     const results: SearchResult[] = response.local_results.map((item: any) => ({
       position: item.position,
       title: item.title,
@@ -51,6 +55,10 @@ export async function searchLocalRank(params: SearchParams): Promise<{ data?: Se
 
     return { data: results };
   } catch (error: any) {
+    if (error.message === 'Unexpected end of JSON input') {
+        console.warn('SerpApi returned empty response, treating as no results.');
+        return { data: [] };
+    }
     console.error('SerpApi error:', error);
     return { error: 'Failed to fetch search results.' };
   }
