@@ -14,12 +14,12 @@
 import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { MongoDBAdapter } from "@auth/mongodb-adapter";
-import clientPromise from "@/lib/mongodb";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import prisma from "@/lib/prisma";
 import bcrypt from 'bcryptjs';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: MongoDBAdapter(clientPromise as any),
+  adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
   providers: [
     Google({
@@ -37,10 +37,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 return null;
             }
 
-            const client = await clientPromise;
-            // The adapter uses 'users' collection by default
-            const usersCollection = client.db().collection("users");
-            const user = await usersCollection.findOne({ email: credentials.email as string });
+            const user = await prisma.user.findUnique({
+                where: { email: credentials.email as string }
+            });
 
             if (!user) {
                 return null;
@@ -61,7 +60,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             }
             
             // The user object returned here is what will be encoded in the JWT
-            return { id: user._id.toString(), name: user.name, email: user.email, image: user.image };
+            return { id: user.id, name: user.name, email: user.email, image: user.image };
         }
     })
   ],

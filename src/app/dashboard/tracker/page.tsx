@@ -121,7 +121,7 @@ export default function KeywordTrackerPage() {
         toast({
             title: 'Keyword deleted',
         });
-        setTrackedKeywords(prev => prev.filter(k => k._id.toString() !== id));
+        setTrackedKeywords(prev => prev.filter(k => k.id !== id));
     }
   }
 
@@ -216,7 +216,7 @@ export default function KeywordTrackerPage() {
               </TableHeader>
               <TableBody>
                 {trackedKeywords.map((item) => (
-                  <TableRow key={item._id.toString()}>
+                  <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.keyword}</TableCell>
                     <TableCell>{item.location}</TableCell>
                     <TableCell>{item.businessName}</TableCell>
@@ -242,7 +242,7 @@ export default function KeywordTrackerPage() {
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction
-                                onClick={() => handleDelete(item._id.toString())}
+                                onClick={() => handleDelete(item.id)}
                                 className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
                               >
                                 Delete

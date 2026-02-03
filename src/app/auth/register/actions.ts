@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import clientPromise from '@/lib/mongodb';
+import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 
 const RegisterSchema = z.object({
@@ -20,20 +20,20 @@ export async function registerUser(values: unknown) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     try {
-        const client = await clientPromise;
-        const db = client.db();
-        const usersCollection = db.collection('users');
+        const existingUser = await prisma.user.findFirst({
+            where: { email: { equals: email, mode: 'insensitive' } },
+        });
 
-        const existingUser = await usersCollection.findOne({ email: { $regex: `^${email}$`, $options: 'i' } });
         if (existingUser) {
             return { error: 'An account with this email already exists.' };
         }
 
-        await usersCollection.insertOne({
-            email,
-            password: hashedPassword,
-            name: email.split('@')[0], // default name
-            emailVerified: null, // email is not verified yet
+        await prisma.user.create({
+            data: {
+                email,
+                password: hashedPassword,
+                name: email.split('@')[0], // default name
+            },
         });
 
         return { success: 'User registered successfully!' };

@@ -2,9 +2,9 @@
 
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import prisma from '@/lib/prisma';
 import { getJson } from 'serpapi';
+import type { RankHistory as RankHistoryType, TrackedKeyword as PrismaTrackedKeyword } from '@prisma/client';
 
 // Schema for adding a new tracked keyword
 const AddTrackedKeywordSchema = z.object({
@@ -13,24 +13,12 @@ const AddTrackedKeywordSchema = z.object({
   businessName: z.string().min(1, 'Business name is required.'),
 });
 
-// Type for the rank history
-export type RankHistory = {
-  date: Date;
-  rank: number | 'NA';
+// Re-exporting Prisma types and adding our custom JSON type
+export type RankHistory = RankHistoryType;
+export type TrackedKeyword = Omit<PrismaTrackedKeyword, 'rankHistory'> & {
+  rankHistory: { date: string; rank: number | 'NA' }[];
 };
 
-// Type for the tracked keyword document
-export type TrackedKeyword = {
-  _id: ObjectId;
-  userId: ObjectId;
-  keyword: string;
-  location: string;
-  businessName: string;
-  currentRank: number | 'NA';
-  rankHistory: RankHistory[];
-  createdAt: Date;
-  updatedAt: Date;
-};
 
 // Helper to find the rank of a business
 async function findBusinessRank(keyword: string, location: string, businessName: string): Promise<number | 'NA'> {
@@ -78,14 +66,12 @@ export async function getTrackedKeywords(): Promise<{ data?: TrackedKeyword[], e
   }
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-    const keywords = await db.collection<TrackedKeyword>('tracked_keywords')
-      .find({ userId: new ObjectId(session.user.id) })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const keywords = await prisma.trackedKeyword.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: 'desc' },
+    });
 
-    return { data: keywords };
+    return { data: keywords as TrackedKeyword[] };
   } catch (error: any) {
     console.error('Failed to fetch tracked keywords:', error);
     return { error: 'Could not fetch tracked keywords.' };
@@ -107,39 +93,25 @@ export async function addTrackedKeyword(params: unknown): Promise<{ data?: Track
   const { keyword, location, businessName } = validation.data;
 
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    // Check if the keyword is already tracked
-    const existing = await db.collection('tracked_keywords').findOne({
-        userId: new ObjectId(session.user.id),
-        keyword: { $regex: new RegExp(`^${keyword}$`, 'i') },
-        location: { $regex: new RegExp(`^${location}$`, 'i') },
-        businessName: { $regex: new RegExp(`^${businessName}$`, 'i') },
-    });
-
-    if (existing) {
-        return { error: 'You are already tracking this keyword for this business and location.' };
-    }
-
     const initialRank = await findBusinessRank(keyword, location, businessName);
 
-    const newTrackedKeyword = {
-      userId: new ObjectId(session.user.id),
-      keyword,
-      location,
-      businessName,
-      currentRank: initialRank,
-      rankHistory: [{ date: new Date(), rank: initialRank }],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const newTrackedKeyword = await prisma.trackedKeyword.create({
+      data: {
+        userId: session.user.id,
+        keyword,
+        location,
+        businessName,
+        currentRank: String(initialRank),
+        rankHistory: [{ date: new Date().toISOString(), rank: initialRank }],
+      }
+    });
 
-    const result = await db.collection('tracked_keywords').insertOne(newTrackedKeyword as any);
-
-    return { data: { ...newTrackedKeyword, _id: result.insertedId } };
+    return { data: newTrackedKeyword as TrackedKeyword };
 
   } catch (error: any) {
+    if (error.code === 'P2002') { // Prisma's unique constraint violation
+        return { error: 'You are already tracking this keyword for this business and location.' };
+    }
     console.error('Failed to add tracked keyword:', error);
     return { error: 'Could not add keyword to track.' };
   }
@@ -151,21 +123,16 @@ export async function deleteTrackedKeyword(id: string): Promise<{ success?: bool
     if (!session?.user?.id) {
         return { error: 'You must be signed in to perform this action.' };
     }
-
-    if (!ObjectId.isValid(id)) {
-        return { error: 'Invalid ID.' };
-    }
     
     try {
-        const client = await clientPromise;
-        const db = client.db();
-
-        const result = await db.collection('tracked_keywords').deleteOne({
-            _id: new ObjectId(id),
-            userId: new ObjectId(session.user.id), // Ensure user can only delete their own
+        const result = await prisma.trackedKeyword.deleteMany({
+            where: {
+                id: id,
+                userId: session.user.id, // Ensure user can only delete their own
+            },
         });
 
-        if (result.deletedCount === 0) {
+        if (result.count === 0) {
             return { error: 'Keyword not found or you do not have permission to delete it.' };
         }
 
